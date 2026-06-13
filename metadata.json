@@ -1,0 +1,8 @@
+{
+  "name": "Ebced-i Maşrık: Mistik Yıldızname Rehberi",
+  "description": "Kadim Ebced ilmi ve Yıldızname sırlarıyla kişisel ruhsal analizinizi, element dengenizi ve gelecek öngörülerinizi keşfedin.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": []
+}

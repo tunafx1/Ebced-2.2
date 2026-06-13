@@ -1,0 +1,27 @@
+{
+  "entities": {
+    "FortuneRecord": {
+      "title": "Fortune Record",
+      "description": "A record of a fortune analysis",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "The user ID" },
+        "type": { "type": "string" },
+        "date": { "type": "string" },
+        "resultMarkdown": { "type": "string" },
+        "visualPrompt": { "type": "string" },
+        "audioText": { "type": "string" },
+        "userName": { "type": "string" },
+        "question": { "type": "string" },
+        "createdAt": { "type": "string", "description": "Timestamp" }
+      },
+      "required": ["userId", "type", "date", "resultMarkdown", "userName", "question", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/fortunes/{fortuneId}": {
+      "schema": "FortuneRecord",
+      "description": "User's past fortunes"
+    }
+  }
+}

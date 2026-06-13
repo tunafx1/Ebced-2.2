@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+    
+    function isValidId(id) { 
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); 
+    }
+    function incoming() { return request.resource.data; }
+    function isSignedIn() { return request.auth != null; }
+    
+    function isValidFortune(data, userId) {
+      return data.keys().hasAll(['userId', 'type', 'date', 'resultMarkdown', 'userName', 'question', 'createdAt'])
+        && data.keys().size() <= 10
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.type is string && data.type.size() <= 100
+        && data.date is string && data.date.size() <= 100
+        && data.resultMarkdown is string && data.resultMarkdown.size() <= 50000
+        && data.userName is string && data.userName.size() <= 200
+        && data.question is string && data.question.size() <= 10000
+        && data.createdAt == request.time
+        && (!data.keys().hasAny(['visualPrompt']) || (data.visualPrompt is string && data.visualPrompt.size() <= 5000))
+        && (!data.keys().hasAny(['audioText']) || (data.audioText is string && data.audioText.size() <= 5000));
+    }
+
+    match /users/{userId}/fortunes/{fortuneId} {
+      allow get: if isSignedIn() 
+        && request.auth.uid == userId
+        && isValidId(userId)
+        && isValidId(fortuneId);
+        
+      allow list: if isSignedIn() 
+        && request.auth.uid == userId
+        && isValidId(userId);
+        
+      allow create: if isSignedIn()
+        && request.auth.uid == userId
+        && isValidId(userId)
+        && isValidId(fortuneId)
+        && isValidFortune(incoming(), userId);
+        
+      allow delete: if isSignedIn() 
+        && request.auth.uid == userId
+        && isValidId(userId)
+        && isValidId(fortuneId);
+    }
+  }
+}
